@@ -6,7 +6,7 @@ require (
 	github.com/containernetworking/cni v1.3.1
 	github.com/containernetworking/plugins v1.10.0
 	github.com/onsi/ginkgo/v2 v2.38.0
-	github.com/onsi/gomega v1.45.0
+	github.com/onsi/gomega v1.46.0
 	github.com/vishvananda/netlink v1.3.1
 	github.com/vishvananda/netns v0.0.5
 )
