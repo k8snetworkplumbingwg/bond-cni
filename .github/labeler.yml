@@ -16,7 +16,7 @@ deps:
       - any-glob-to-any-file: "go.sum"
       - any-glob-to-any-file: "vendor/**"
 
-e2e:       &e2e
+e2e:
   - changed-files:
       - any-glob-to-any-file: "e2e/**"
       - any-glob-to-any-file: "clab/**"
