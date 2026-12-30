@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/rand"
 	"fmt"
+	"net"
 
 	"github.com/containernetworking/plugins/pkg/netlinksafe"
 	"github.com/vishvananda/netlink"
@@ -89,30 +90,31 @@ func updateDuplicateMac(link netlink.Link, netNsHandle *netlinksafe.Handle, macs
 	if err != nil {
 		return "", err
 	}
-	err = netNsHandle.LinkSetHardwareAddr(link, []byte(newMac))
+	err = netNsHandle.LinkSetHardwareAddr(link, newMac)
 	if err != nil {
-		return "newMac", nil
+		return "", fmt.Errorf("failed to set mac address (%+v) on link (%+v), error: %+v", newMac, link.Attrs().Name, err)
 	}
-	return newMac, nil
+	return newMac.String(), nil
 }
 
-func generateUnusedMac(macsInUse []string) (string, error) {
-	var newMac string
-	var err error
-	for duplicated := true; duplicated; duplicated = isMacDuplicated(newMac, macsInUse) {
-		newMac, err = randomMac()
+func generateUnusedMac(macsInUse []string) (net.HardwareAddr, error) {
+	for {
+		newMac, err := randomMac()
 		if err != nil {
-			return "", err
+			return nil, err
+		}
+		if !isMacDuplicated(newMac.String(), macsInUse) {
+			return newMac, nil
 		}
 	}
-	return newMac, nil
 }
 
-func randomMac() (string, error) {
-	buf := make([]byte, 5)
-	_, err := rand.Read(buf)
-	if err != nil {
-		return "", err
+// randomMac returns a random locally administered unicast mac address.
+func randomMac() (net.HardwareAddr, error) {
+	mac := make(net.HardwareAddr, 6)
+	if _, err := rand.Read(mac[1:]); err != nil {
+		return nil, err
 	}
-	return fmt.Sprintf("%02x:%02x:%02x:%02x:%02x:%02x\n", byte(2), buf[0], buf[1], buf[2], buf[3], buf[4]), nil
+	mac[0] = 0x02
+	return mac, nil
 }
