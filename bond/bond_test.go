@@ -272,6 +272,8 @@ var _ = Describe("bond plugin", func() {
 				slave2, err = netlinksafe.LinkByName(Slave2)
 				Expect(err).NotTo(HaveOccurred())
 				Expect(slave1.Attrs().HardwareAddr.String()).NotTo(Equal(slave2.Attrs().HardwareAddr.String()))
+				By("validating the new mac is locally administered")
+				Expect(slave2.Attrs().HardwareAddr[0]).To(Equal(byte(0x02)))
 				return nil
 			})
 			Expect(err).NotTo(HaveOccurred())
